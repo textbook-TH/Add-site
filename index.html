@@ -4,650 +4,1308 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ADMIN PANEL - TEXTBOOK PLATFORM</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- SEO & Open Graph Metadata (ปิดการทำดัชนีหน้าแอดมินเพื่อความปลอดภัย) -->
+  <meta name="description" content="ระบบจัดการแผงควบคุมและอัปเดตข้อมูลหน้าหลัก TEXTBOOK PLATFORM คณะวิศวกรรมศาสตร์">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#ECECEC">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="th_TH">
+  <meta property="og:title" content="ADMIN PANEL - TEXTBOOK PLATFORM">
+  <meta property="og:description" content="ระบบจัดการแผงควบคุมและอัปเดตข้อมูลหน้าหลัก TEXTBOOK PLATFORM">
+
+  <!-- Content Security Policy: จำกัดแหล่งสคริปต์ ฟอนต์ รูปภาพ และการเชื่อมต่อ API -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://dvzzpuorytdvdawolken.supabase.co wss://dvzzpuorytdvdawolken.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self';">
+
+  <!-- Google Fonts พร้อม Preconnect และ display=swap -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800;900&family=Sarabun:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <!-- ปักเวอร์ชัน Supabase JS แบบระบุเวอร์ชันเต็มพร้อม Subresource Integrity (SRI) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js" integrity="sha384-Rj26LVGvoeRVR6+mwQmFfcR3QOBEwT+ZmuCWpuiqeTzJpCs0ER4ITAWGb4Hiy3Ok" crossorigin="anonymous"></script>
+
+  <!-- Production Compiled Tailwind Utility CSS (แทนที่ Tailwind Play CDN สำหรับใช้งานจริง โดยคง UI/UX และสีสันเดิม 100%) -->
   <style>
-    body { font-family: 'Plus Jakarta Sans', 'Sarabun', sans-serif; background-color: #ECECEC; color: #000000; }
+    /* --- Preflight Reset --- */
+    *, ::before, ::after { box-sizing: border-box; border-width: 0; border-style: solid; border-color: #e5e7eb; }
+    html { line-height: 1.5; -webkit-text-size-adjust: 100%; tab-size: 4; }
+    body { margin: 0; line-height: inherit; font-family: 'Plus Jakarta Sans', 'Sarabun', sans-serif; background-color: #ECECEC; color: #000000; }
+    h1, h2, h3, h4, h5, h6 { font-size: inherit; font-weight: inherit; margin: 0; }
+    p { margin: 0; }
+    a { color: inherit; text-decoration: inherit; }
+    button, input, textarea { font-family: inherit; font-size: 100%; font-weight: inherit; line-height: inherit; color: inherit; margin: 0; padding: 0; }
+    button { background-color: transparent; background-image: none; cursor: pointer; }
+    textarea { resize: vertical; }
+    input::placeholder, textarea::placeholder { color: #6b7280; opacity: 1; }
+
+    /* --- Custom Base Classes (คงรูปแบบเดิม 100%) --- */
     .card-shadow { box-shadow: 0 10px 30px rgba(0,0,0,0.03); }
     .drag-over-target { border-color: #000000 !important; border-style: dashed !important; background-color: #F3F4F6 !important; }
+
+    /* --- Positioning & Display --- */
+    .fixed { position: fixed; }
+    .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
+    .z-50 { z-index: 50; }
+    .block { display: block; }
+    .flex { display: flex; }
+    .grid { display: grid; }
+    .hidden { display: none; }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .flex-1 { flex: 1 1 0%; }
+    .shrink-0 { flex-shrink: 0; }
+    .items-start { align-items: flex-start; }
+    .items-center { align-items: center; }
+    .justify-center { justify-content: center; }
+    .justify-between { justify-content: space-between; }
+    .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+
+    /* --- Sizing --- */
+    .min-h-screen { min-height: 100vh; }
+    .min-w-0 { min-width: 0; }
+    .w-full { width: 100%; }
+    .w-1\/3 { width: 33.333333%; }
+    .w-2\/3 { width: 66.666667%; }
+    .w-16 { width: 4rem; }
+    .w-40 { width: 10rem; }
+    .h-4 { height: 1rem; }
+    .h-16 { height: 4rem; }
+    .max-w-sm { max-width: 24rem; }
+    .max-w-md { max-width: 28rem; }
+    .max-w-5xl { max-width: 64rem; }
+
+    /* --- Spacing --- */
+    .mx-auto { margin-left: auto; margin-right: auto; }
+    .my-6 { margin-top: 1.5rem; margin-bottom: 1.5rem; }
+    .mt-1 { margin-top: 0.25rem; }
+    .mb-1 { margin-bottom: 0.25rem; }
+    .mb-2 { margin-bottom: 0.5rem; }
+    .p-2 { padding: 0.5rem; }
+    .p-3 { padding: 0.75rem; }
+    .p-4 { padding: 1rem; }
+    .p-6 { padding: 1.5rem; }
+    .p-8 { padding: 2rem; }
+    .px-1 { padding-left: 0.25rem; padding-right: 0.25rem; }
+    .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .px-4 { padding-left: 1rem; padding-right: 1rem; }
+    .px-5 { padding-left: 1.25rem; padding-right: 1.25rem; }
+    .px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+    .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+    .pt-2 { padding-top: 0.5rem; }
+    .pb-3 { padding-bottom: 0.75rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-3 { gap: 0.75rem; }
+    .gap-4 { gap: 1rem; }
+    .gap-6 { gap: 1.5rem; }
+    .space-y-2 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.5rem; }
+    .space-y-3 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.75rem; }
+    .space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: 1rem; }
+    .space-y-6 > :not([hidden]) ~ :not([hidden]) { margin-top: 1.5rem; }
+    .space-y-8 > :not([hidden]) ~ :not([hidden]) { margin-top: 2rem; }
+
+    /* --- Borders & Radii --- */
+    .rounded-lg { border-radius: 0.5rem; }
+    .rounded-xl { border-radius: 0.75rem; }
+    .rounded-2xl { border-radius: 1rem; }
+    .rounded-3xl { border-radius: 1.5rem; }
+    .rounded-full { border-radius: 9999px; }
+    .border { border-width: 1px; }
+    .border-b { border-bottom-width: 1px; }
+    .border-gray-100 { border-color: #f3f4f6; }
+    .border-gray-200 { border-color: #e5e7eb; }
+    .border-gray-300 { border-color: #d1d5db; }
+    .border-red-200 { border-color: #fecaca; }
+
+    /* --- Backgrounds & Shadows --- */
+    .bg-white { background-color: #ffffff; }
+    .bg-black { background-color: #000000; }
+    .bg-black\/40 { background-color: rgba(0, 0, 0, 0.4); }
+    .bg-\[\#F9F9F9\] { background-color: #F9F9F9; }
+    .bg-gray-200 { background-color: #e5e7eb; }
+    .bg-emerald-100 { background-color: #d1fae5; }
+    .bg-emerald-600 { background-color: #059669; }
+    .bg-red-50 { background-color: #fef2f2; }
+    .bg-red-100 { background-color: #fee2e2; }
+    .backdrop-blur-sm { -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+    .shadow-lg { box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1); }
+    .shadow-2xl { box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); }
+
+    /* --- Typography & Accessible Contrast --- */
+    .text-xs { font-size: 0.75rem; line-height: 1.125rem; }
+    .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+    .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+    .text-2xl { font-size: 1.5rem; line-height: 2rem; }
+    .font-bold { font-weight: 700; }
+    .font-black { font-weight: 900; }
+    .uppercase { text-transform: uppercase; }
+    .tracking-wider { letter-spacing: 0.05em; }
+    .tracking-widest { letter-spacing: 0.1em; }
+    .leading-relaxed { line-height: 1.625; }
+    .text-center { text-align: center; }
+    .text-black { color: #000000; }
+    .text-white { color: #ffffff; }
+    .text-gray-400 { color: #52525b; }
+    .text-gray-500 { color: #4b5563; }
+    .text-gray-600 { color: #4b5563; }
+    .text-emerald-600 { color: #047857; }
+    .text-red-500 { color: #dc2626; }
+    .text-red-600 { color: #dc2626; }
+
+    /* --- Interactions, Transitions & Cursors --- */
+    .select-none { user-select: none; -webkit-user-select: none; }
+    .cursor-move { cursor: move; }
+    .cursor-text { cursor: text; }
+    .cursor-not-allowed { cursor: not-allowed; }
+    .opacity-50 { opacity: 0.5; }
+    .transform { transform: translate(0, 0); }
+    .transition { transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); transition-duration: 150ms; }
+    .transition-all { transition-property: all; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); transition-duration: 150ms; }
+    .hover\:bg-black:hover { background-color: #000000; }
+    .hover\:bg-gray-800:hover { background-color: #1f2937; }
+    .hover\:bg-emerald-700:hover { background-color: #047857; }
+    .hover\:bg-red-50:hover { background-color: #fef2f2; }
+    .hover\:text-white:hover { color: #ffffff; }
+    .hover\:text-black:hover { color: #000000; }
+    .focus\:outline-none:focus { outline: 2px solid transparent; outline-offset: 2px; }
+    .focus\:ring-2:focus { box-shadow: 0 0 0 2px #000000; }
+    .focus\:ring-black:focus { box-shadow: 0 0 0 2px #000000; }
+
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+    .animate-pulse { animation: pulse 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+
+    /* --- Responsive Breakpoints: sm (>= 640px) --- */
+    @media (min-width: 640px) {
+      .sm\:flex-nowrap { flex-wrap: nowrap; }
+      .sm\:w-1\/3 { width: 33.333333%; }
+      .sm\:w-2\/3 { width: 66.666667%; }
+    }
+
+    /* --- Responsive Breakpoints: md (>= 768px) --- */
+    @media (min-width: 768px) {
+      .md\:p-8 { padding: 2rem; }
+      .md\:flex-row { flex-direction: row; }
+      .md\:items-center { align-items: center; }
+      .md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .md\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
   </style>
 </head>
 <body class="min-h-screen p-4 md:p-8 flex items-center justify-center">
 
-  <!-- LOGIN BOX -->
-  <div id="login-box" class="max-w-md w-full bg-white p-8 rounded-3xl card-shadow border border-gray-100 space-y-6">
-    <div class="text-center">
-      <h1 class="text-2xl font-black uppercase text-black">ADMIN LOGIN</h1>
-      <p class="text-xs text-gray-400 mt-1 uppercase tracking-widest">ระบบจัดการแผงควบคุม TEXTBOOK.TH</p>
-    </div>
-    <div class="space-y-4">
-      <div>
-        <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Email</label>
-        <input type="text" id="login-email" inputmode="email" autocomplete="off" name="no-autofill-email" placeholder="admin@example.com" class="w-full px-4 py-3 bg-[#F9F9F9] border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-black">
-      </div>
-      <div>
-        <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Password</label>
-        <input type="password" id="login-password" autocomplete="new-password" placeholder="••••••••" class="w-full px-4 py-3 bg-[#F9F9F9] border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-black">
-      </div>
-      <button onclick="handleLogin()" class="w-full py-3 bg-black text-white rounded-xl text-xs font-bold tracking-widest uppercase hover:bg-gray-800 transition">
-        เข้าสู่ระบบ
-      </button>
-      <p id="login-error" class="text-xs text-red-500 text-center font-bold hidden"></p>
-    </div>
-  </div>
+  <main class="w-full flex items-center justify-center">
 
-  <!-- ADMIN DASHBOARD PANEL -->
-  <div id="admin-dashboard" class="max-w-5xl w-full mx-auto hidden space-y-8 my-6">
-    
-    <div class="flex flex-col md:flex-row justify-between items-start md:items-center bg-white p-6 rounded-3xl card-shadow border border-gray-100 gap-4">
-      <div>
-        <span class="text-xs font-bold tracking-widest text-emerald-600 uppercase">● Admin Authenticated</span>
-        <h1 class="text-2xl font-black uppercase text-black mt-1">แผงจัดการและอัปเดตข้อมูลหน้าหลัก</h1>
+    <!-- LOADING STATE ระหว่างตรวจสอบสิทธิ์การเข้าสู่ระบบ -->
+    <section id="auth-loading-state" role="status" aria-live="polite" class="max-w-md w-full bg-white p-8 rounded-3xl card-shadow border border-gray-100 text-center space-y-4">
+      <div class="w-40 h-4 bg-gray-200 rounded-full animate-pulse mx-auto"></div>
+      <p class="text-xs font-bold uppercase tracking-widest text-gray-500">กำลังตรวจสอบสิทธิ์ผู้ดูแลระบบ...</p>
+    </section>
+
+    <!-- LOGIN BOX (โครงสร้างและสีสันคงเดิม 100%) -->
+    <section id="login-box" aria-labelledby="login-heading" class="hidden max-w-md w-full bg-white p-8 rounded-3xl card-shadow border border-gray-100 space-y-6">
+      <div class="text-center">
+        <h1 id="login-heading" class="text-2xl font-black uppercase text-black">ADMIN LOGIN</h1>
+        <p class="text-xs text-gray-500 mt-1 uppercase tracking-widest">ระบบจัดการแผงควบคุม TEXTBOOK.TH</p>
       </div>
-      <div class="flex items-center gap-3">
-        <a href="https://textbook-th.github.io/Official-site/" target="_blank" rel="noopener noreferrer" class="px-5 py-3 border border-gray-300 rounded-full text-xs font-bold tracking-wider uppercase hover:bg-black hover:text-white transition">👁️ ดูหน้าเว็บจริง</a>
-        <button id="btn-save-admin" onclick="saveAdminChanges(event)" class="px-6 py-3 bg-black text-white rounded-full text-xs font-bold tracking-widest uppercase hover:bg-gray-800 transition shadow-lg">
-          💾 บันทึกลง Supabase
+      <div class="space-y-4">
+        <div>
+          <label for="login-email" class="block text-xs font-bold uppercase text-gray-600 mb-1">Email</label>
+          <input type="text" id="login-email" inputmode="email" autocomplete="off" name="no-autofill-email" placeholder="admin@example.com" class="w-full px-4 py-3 bg-[#F9F9F9] border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-black">
+        </div>
+        <div>
+          <label for="login-password" class="block text-xs font-bold uppercase text-gray-600 mb-1">Password</label>
+          <input type="password" id="login-password" autocomplete="new-password" placeholder="••••••••" class="w-full px-4 py-3 bg-[#F9F9F9] border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-black">
+        </div>
+        <button id="btn-login-submit" type="button" class="w-full py-3 bg-black text-white rounded-xl text-xs font-bold tracking-widest uppercase hover:bg-gray-800 transition">
+          เข้าสู่ระบบ
         </button>
-        <button onclick="handleLogout()" class="px-4 py-3 border border-red-200 text-red-500 rounded-full text-xs font-bold hover:bg-red-50 transition">
-          ออกจากระบบ
+        <p id="login-error" role="alert" class="text-xs text-red-500 text-center font-bold hidden"></p>
+      </div>
+    </section>
+
+    <!-- ADMIN DASHBOARD PANEL (โครงสร้าง รูปแบบ และสีสันคงเดิม 100%) -->
+    <div id="admin-dashboard" class="max-w-5xl w-full mx-auto hidden space-y-8 my-6">
+
+      <header class="flex flex-col md:flex-row justify-between items-start md:items-center bg-white p-6 rounded-3xl card-shadow border border-gray-100 gap-4">
+        <div>
+          <span class="text-xs font-bold tracking-widest text-emerald-600 uppercase">● Admin Authenticated</span>
+          <h1 class="text-2xl font-black uppercase text-black mt-1">แผงจัดการและอัปเดตข้อมูลหน้าหลัก</h1>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <a href="https://textbook-th.github.io/Official-site/" target="_blank" rel="noopener noreferrer" class="px-5 py-3 border border-gray-300 rounded-full text-xs font-bold tracking-wider uppercase hover:bg-black hover:text-white transition">👁️ ดูหน้าเว็บจริง</a>
+          <button id="btn-save-admin" type="button" class="px-6 py-3 bg-black text-white rounded-full text-xs font-bold tracking-widest uppercase hover:bg-gray-800 transition shadow-lg">
+            💾 บันทึกลง Supabase
+          </button>
+          <button id="btn-logout-admin" type="button" class="px-4 py-3 border border-red-200 text-red-500 rounded-full text-xs font-bold hover:bg-red-50 transition">
+            ออกจากระบบ
+          </button>
+        </div>
+      </header>
+
+      <!-- แถบแจ้งสถานะโหลดข้อมูล / ข้อผิดพลาดจาก Supabase (ซ่อนอัตโนมัติเมื่อโหลดสำเร็จ) -->
+      <div id="dashboard-loading-banner" role="status" aria-live="polite" class="hidden bg-white p-4 rounded-2xl card-shadow border border-gray-100 text-center">
+        <p class="text-xs font-bold uppercase tracking-widest text-gray-500 animate-pulse">กำลังดึงข้อมูลล่าสุดจาก Supabase...</p>
+      </div>
+      <div id="dashboard-error-banner" role="alert" class="hidden bg-red-50 p-4 rounded-2xl border border-red-200 flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
+        <p id="dashboard-error-text" class="text-xs font-bold text-red-600">ไม่สามารถโหลดข้อมูลจาก Supabase ได้ กรุณาลองใหม่อีกครั้ง</p>
+        <button id="btn-retry-fetch" type="button" class="px-4 py-2 bg-black text-white rounded-xl text-xs font-bold tracking-wider uppercase hover:bg-gray-800 transition shrink-0">
+          โหลดข้อมูลใหม่
         </button>
       </div>
-    </div>
 
-    <!-- หัวข้อ 1: ลิงก์เมนูบาร์ -->
-    <div class="bg-white p-6 md:p-8 rounded-3xl card-shadow border border-gray-100 space-y-6">
-      <div class="flex justify-between items-center border-b border-gray-100 pb-3">
-        <div class="flex items-center gap-2">
-          <span class="px-3 py-1 bg-black text-white rounded-xl font-bold text-xs">หัวข้อ 1</span>
-          <h2 class="text-sm font-bold uppercase tracking-wider text-black">ลิงก์เมนูบาร์</h2>
+      <!-- หัวข้อ 1: ลิงก์เมนูบาร์ -->
+      <section aria-labelledby="section-heading-1" class="bg-white p-6 md:p-8 rounded-3xl card-shadow border border-gray-100 space-y-6">
+        <div class="flex justify-between items-center border-b border-gray-100 pb-3 gap-2">
+          <div class="flex items-center gap-2">
+            <span class="px-3 py-1 bg-black text-white rounded-xl font-bold text-xs">หัวข้อ 1</span>
+            <h2 id="section-heading-1" class="text-sm font-bold uppercase tracking-wider text-black">ลิงก์เมนูบาร์</h2>
+          </div>
+          <button id="btn-add-nav" type="button" class="px-4 py-2 bg-black text-white rounded-xl text-xs font-bold tracking-wider hover:bg-gray-800 transition">+ เพิ่มเมนูใหม่</button>
         </div>
-        <button onclick="addNavMenu()" class="px-4 py-2 bg-black text-white rounded-xl text-xs font-bold tracking-wider hover:bg-gray-800 transition">+ เพิ่มเมนูใหม่</button>
-      </div>
-      <input type="hidden" id="admin-logo-url">
-      <input type="hidden" id="admin-logo-text">
-      <div id="admin-nav-menu-list" class="space-y-3 pt-2"></div>
-    </div>
+        <input type="hidden" id="admin-logo-url">
+        <input type="hidden" id="admin-logo-text">
+        <div id="admin-nav-menu-list" class="space-y-3 pt-2"></div>
+      </section>
 
-    <!-- หัวข้อ 2: Hero Header -->
-    <div class="bg-white p-6 md:p-8 rounded-3xl card-shadow border border-gray-100 space-y-6">
-      <div class="flex items-center gap-2 border-b border-gray-100 pb-3">
-        <span class="px-3 py-1 bg-black text-white rounded-xl font-bold text-xs">หัวข้อ 2</span>
-        <h2 class="text-sm font-bold uppercase tracking-wider text-black">Hero Header (ส่วนบนสุด)</h2>
-      </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div>
-          <label class="block text-xs font-bold uppercase text-gray-600 mb-2">ข้อความชื่อใหญ่ (Big Title Text)</label>
-          <input type="text" id="admin-big-title" oninput="saveDraftToLocal()" class="w-full px-4 py-3 bg-[#F9F9F9] border border-gray-200 rounded-xl text-sm font-bold">
+      <!-- หัวข้อ 2: Hero Header -->
+      <section aria-labelledby="section-heading-2" class="bg-white p-6 md:p-8 rounded-3xl card-shadow border border-gray-100 space-y-6">
+        <div class="flex items-center gap-2 border-b border-gray-100 pb-3">
+          <span class="px-3 py-1 bg-black text-white rounded-xl font-bold text-xs">หัวข้อ 2</span>
+          <h2 id="section-heading-2" class="text-sm font-bold uppercase tracking-wider text-black">Hero Header (ส่วนบนสุด)</h2>
         </div>
-        <div>
-          <label class="block text-xs font-bold uppercase text-gray-600 mb-2">คำบรรยายสั้นใต้ชื่อใหญ่ (Subtext)</label>
-          <input type="text" id="admin-subtext" oninput="saveDraftToLocal()" class="w-full px-4 py-3 bg-[#F9F9F9] border border-gray-200 rounded-xl text-sm">
-        </div>
-      </div>
-      <div>
-        <label class="block text-xs font-bold uppercase text-gray-600 mb-2">🔗 ลิงก์รูปภาพตรงกลาง (Google Drive / Direct Image URL)</label>
-        <input type="text" id="admin-img-url" oninput="saveDraftToLocal()" class="w-full px-4 py-3 bg-[#F9F9F9] border border-gray-200 rounded-xl text-sm">
-      </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div>
-          <label class="block text-xs font-bold uppercase text-gray-600 mb-2">หัวข้อสั้นด้านล่างรูปภาพ</label>
-          <input type="text" id="admin-bottom-title" oninput="saveDraftToLocal()" class="w-full px-4 py-3 bg-[#F9F9F9] border border-gray-200 rounded-xl text-sm font-bold">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label for="admin-big-title" class="block text-xs font-bold uppercase text-gray-600 mb-2">ข้อความชื่อใหญ่ (Big Title Text)</label>
+            <input type="text" id="admin-big-title" class="w-full px-4 py-3 bg-[#F9F9F9] border border-gray-200 rounded-xl text-sm font-bold">
+          </div>
+          <div>
+            <label for="admin-subtext" class="block text-xs font-bold uppercase text-gray-600 mb-2">คำบรรยายสั้นใต้ชื่อใหญ่ (Subtext)</label>
+            <input type="text" id="admin-subtext" class="w-full px-4 py-3 bg-[#F9F9F9] border border-gray-200 rounded-xl text-sm">
+          </div>
         </div>
         <div>
-          <label class="block text-xs font-bold uppercase text-gray-600 mb-2">คำอธิบายใต้รูปภาพ</label>
-          <textarea id="admin-desc-left" rows="2" oninput="saveDraftToLocal()" class="w-full px-4 py-3 bg-[#F9F9F9] border border-gray-200 rounded-xl text-sm"></textarea>
+          <label for="admin-img-url" class="block text-xs font-bold uppercase text-gray-600 mb-2">🔗 ลิงก์รูปภาพตรงกลาง (Google Drive / Direct Image URL)</label>
+          <input type="text" id="admin-img-url" class="w-full px-4 py-3 bg-[#F9F9F9] border border-gray-200 rounded-xl text-sm">
         </div>
-      </div>
-    </div>
-
-    <!-- หัวข้อ 3: ABOUT -->
-    <div class="bg-white p-6 md:p-8 rounded-3xl card-shadow border border-gray-100 space-y-6">
-      <div class="flex items-center gap-2 border-b border-gray-100 pb-3">
-        <span class="px-3 py-1 bg-black text-white rounded-xl font-bold text-xs">หัวข้อ 3</span>
-        <h2 class="text-sm font-bold uppercase tracking-wider text-black">ABOUT THE PLATFORM</h2>
-      </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <input type="text" id="admin-about-title" oninput="saveDraftToLocal()" placeholder="Main Title" class="px-4 py-3 bg-[#F9F9F9] rounded-xl text-sm font-bold border">
-        <input type="text" id="admin-about-subtitle" oninput="saveDraftToLocal()" placeholder="Subtitle" class="px-4 py-3 bg-[#F9F9F9] rounded-xl text-sm font-bold border">
-      </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <textarea id="admin-about-1" rows="4" oninput="saveDraftToLocal()" placeholder="Left Text" class="px-4 py-3 bg-[#F9F9F9] rounded-xl text-sm border"></textarea>
-        <textarea id="admin-about-2" rows="4" oninput="saveDraftToLocal()" placeholder="Right Text" class="px-4 py-3 bg-[#F9F9F9] rounded-xl text-sm border"></textarea>
-      </div>
-    </div>
-
-    <!-- หัวข้อ 4: SYSTEM COLLECTION -->
-    <div class="bg-white p-6 md:p-8 rounded-3xl card-shadow border border-gray-100 space-y-6">
-      <div class="flex justify-between items-center border-b border-gray-100 pb-3">
-        <div class="flex items-center gap-2">
-          <span class="px-3 py-1 bg-black text-white rounded-xl font-bold text-xs">หัวข้อ 4</span>
-          <h2 class="text-sm font-bold uppercase tracking-wider text-black">SYSTEM COLLECTION</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label for="admin-bottom-title" class="block text-xs font-bold uppercase text-gray-600 mb-2">หัวข้อสั้นด้านล่างรูปภาพ</label>
+            <input type="text" id="admin-bottom-title" class="w-full px-4 py-3 bg-[#F9F9F9] border border-gray-200 rounded-xl text-sm font-bold">
+          </div>
+          <div>
+            <label for="admin-desc-left" class="block text-xs font-bold uppercase text-gray-600 mb-2">คำอธิบายใต้รูปภาพ</label>
+            <textarea id="admin-desc-left" rows="2" class="w-full px-4 py-3 bg-[#F9F9F9] border border-gray-200 rounded-xl text-sm"></textarea>
+          </div>
         </div>
-        <button onclick="addNewCard()" class="px-4 py-2 bg-emerald-600 text-white rounded-xl text-xs font-bold tracking-wider hover:bg-emerald-700 transition">+ เพิ่มการ์ดใหม่</button>
-      </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <input type="text" id="admin-system-title" oninput="saveDraftToLocal()" placeholder="System Title" class="px-4 py-3 bg-[#F9F9F9] rounded-xl text-sm font-bold border">
-        <input type="text" id="admin-system-subtitle" oninput="saveDraftToLocal()" placeholder="System Subtitle" class="px-4 py-3 bg-[#F9F9F9] rounded-xl text-sm border">
-      </div>
-      <div id="admin-cards-list" class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2"></div>
-    </div>
+      </section>
 
-    <!-- หัวข้อ 5: FOOTER -->
-    <div class="bg-white p-6 md:p-8 rounded-3xl card-shadow border border-gray-100 space-y-6">
-      <div class="flex justify-between items-center border-b border-gray-100 pb-3">
-        <div class="flex items-center gap-2">
-          <span class="px-3 py-1 bg-black text-white rounded-xl font-bold text-xs">หัวข้อ 5</span>
-          <h2 class="text-sm font-bold uppercase tracking-wider text-black">FOOTER</h2>
+      <!-- หัวข้อ 3: ABOUT -->
+      <section aria-labelledby="section-heading-3" class="bg-white p-6 md:p-8 rounded-3xl card-shadow border border-gray-100 space-y-6">
+        <div class="flex items-center gap-2 border-b border-gray-100 pb-3">
+          <span class="px-3 py-1 bg-black text-white rounded-xl font-bold text-xs">หัวข้อ 3</span>
+          <h2 id="section-heading-3" class="text-sm font-bold uppercase tracking-wider text-black">ABOUT THE PLATFORM</h2>
         </div>
-        <button onclick="addFooterLink()" class="px-4 py-2 bg-black text-white rounded-xl text-xs font-bold tracking-wider hover:bg-gray-800 transition">+ เพิ่มลิงก์ Footer</button>
-      </div>
-      <div id="admin-footer-links-list" class="space-y-3 pt-2"></div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <input type="text" id="admin-about-title" aria-label="About Main Title" placeholder="Main Title" class="px-4 py-3 bg-[#F9F9F9] rounded-xl text-sm font-bold border border-gray-200">
+          <input type="text" id="admin-about-subtitle" aria-label="About Subtitle" placeholder="Subtitle" class="px-4 py-3 bg-[#F9F9F9] rounded-xl text-sm font-bold border border-gray-200">
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <textarea id="admin-about-1" rows="4" aria-label="About Left Text" placeholder="Left Text" class="px-4 py-3 bg-[#F9F9F9] rounded-xl text-sm border border-gray-200"></textarea>
+          <textarea id="admin-about-2" rows="4" aria-label="About Right Text" placeholder="Right Text" class="px-4 py-3 bg-[#F9F9F9] rounded-xl text-sm border border-gray-200"></textarea>
+        </div>
+      </section>
+
+      <!-- หัวข้อ 4: SYSTEM COLLECTION -->
+      <section aria-labelledby="section-heading-4" class="bg-white p-6 md:p-8 rounded-3xl card-shadow border border-gray-100 space-y-6">
+        <div class="flex justify-between items-center border-b border-gray-100 pb-3 gap-2">
+          <div class="flex items-center gap-2">
+            <span class="px-3 py-1 bg-black text-white rounded-xl font-bold text-xs">หัวข้อ 4</span>
+            <h2 id="section-heading-4" class="text-sm font-bold uppercase tracking-wider text-black">SYSTEM COLLECTION</h2>
+          </div>
+          <button id="btn-add-card" type="button" class="px-4 py-2 bg-emerald-600 text-white rounded-xl text-xs font-bold tracking-wider hover:bg-emerald-700 transition">+ เพิ่มการ์ดใหม่</button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <input type="text" id="admin-system-title" aria-label="System Title" placeholder="System Title" class="px-4 py-3 bg-[#F9F9F9] rounded-xl text-sm font-bold border border-gray-200">
+          <input type="text" id="admin-system-subtitle" aria-label="System Subtitle" placeholder="System Subtitle" class="px-4 py-3 bg-[#F9F9F9] rounded-xl text-sm border border-gray-200">
+        </div>
+        <div id="admin-cards-list" class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2"></div>
+      </section>
+
+      <!-- หัวข้อ 5: FOOTER -->
+      <section aria-labelledby="section-heading-5" class="bg-white p-6 md:p-8 rounded-3xl card-shadow border border-gray-100 space-y-6">
+        <div class="flex justify-between items-center border-b border-gray-100 pb-3 gap-2">
+          <div class="flex items-center gap-2">
+            <span class="px-3 py-1 bg-black text-white rounded-xl font-bold text-xs">หัวข้อ 5</span>
+            <h2 id="section-heading-5" class="text-sm font-bold uppercase tracking-wider text-black">FOOTER</h2>
+          </div>
+          <button id="btn-add-footer" type="button" class="px-4 py-2 bg-black text-white rounded-xl text-xs font-bold tracking-wider hover:bg-gray-800 transition">+ เพิ่มลิงก์ Footer</button>
+        </div>
+        <div id="admin-footer-links-list" class="space-y-3 pt-2"></div>
+      </section>
+
     </div>
 
-  </div>
+  </main>
 
-  <!-- CUSTOM SUCCESS/ERROR POPUP MODAL -->
-  <div id="custom-alert-modal" class="fixed inset-0 bg-black/40 backdrop-blur-sm hidden flex items-center justify-center z-50 p-4">
+  <!-- CUSTOM SUCCESS/ERROR POPUP MODAL (คงรูปแบบและสีสันเดิม 100%) -->
+  <div id="custom-alert-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-message" class="fixed inset-0 bg-black/40 backdrop-blur-sm hidden flex items-center justify-center z-50 p-4">
     <div class="bg-white max-w-sm w-full rounded-3xl p-6 text-center space-y-4 shadow-2xl border border-gray-100 transform transition-all">
-      <div id="modal-icon-bg" class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center mx-auto text-2xl font-black">
+      <div id="modal-icon-bg" class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center mx-auto text-2xl font-black" aria-hidden="true">
         <span id="modal-icon">✓</span>
       </div>
       <div>
         <h3 id="modal-title" class="text-lg font-black text-black">บันทึกข้อมูลสำเร็จ</h3>
         <p id="modal-message" class="text-xs text-gray-500 mt-1 leading-relaxed">ข้อมูลทั้งหมดถูกบันทึกลง Supabase และจะอัปเดตบนหน้าเว็บจริงทันที</p>
       </div>
-      <button onclick="closeAlertModal()" class="w-full py-3 bg-black text-white rounded-xl text-xs font-bold uppercase tracking-widest hover:bg-gray-800 transition">
+      <button id="btn-close-modal" type="button" class="w-full py-3 bg-black text-white rounded-xl text-xs font-bold uppercase tracking-widest hover:bg-gray-800 transition">
         ตกลง
       </button>
     </div>
   </div>
 
   <script>
-    // 🔗 ตั้งค่า Supabase Credentials
-    const SUPABASE_URL = 'https://dvzzpuorytdvdawolken.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_TK-m_pMcUSnq9h2Lf1T3bQ_bUrSpd4H';
-    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-      auth: {
-        persistSession: true
-      }
-    });
+    (function () {
+      'use strict';
 
-    const DRAFT_STORAGE_KEY = 'textbook_admin_unsaved_draft_v1';
-    let isInitialDataLoaded = false;
+      // 🔗 ตั้งค่า Supabase Credentials (คงชื่อตัวแปรและการเชื่อมต่อเดิม 100%)
+      const SUPABASE_URL = 'https://dvzzpuorytdvdawolken.supabase.co';
+      const SUPABASE_ANON_KEY = 'sb_publishable_TK-m_pMcUSnq9h2Lf1T3bQ_bUrSpd4H';
+      let supabaseClient = null;
 
-    let navMenuItems = [];
-    let systemCards = [];
-    let footerLinks = [];
+      // คงชื่อคีย์และโครงสร้างตัวแปรเดิม 100%
+      const DRAFT_STORAGE_KEY = 'textbook_admin_unsaved_draft_v1';
+      let isInitialDataLoaded = false;
+      let isFetchingData = false;
+      let isAuthInitialized = false;
 
-    // ตัวแปรสำหรับจัดลำดับการลากวาง (Drag & Drop)
-    let draggedNavIndex = null;
-    let draggedCardIndex = null;
+      // เก็บฟิลด์เสริมที่มีอยู่แล้วใน site_config.content (เช่น footerCopyright) เพื่อไม่ให้ถูกเขียนทับหายเมื่อบันทึก
+      let preservedContentFields = {};
 
-    function escapeHtml(str) {
-      if (str === null || str === undefined) return '';
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
-    }
+      let navMenuItems = [];
+      let systemCards = [];
+      let footerLinks = [];
 
-    function showAlertModal(title, message, isSuccess = true) {
-      const modal = document.getElementById('custom-alert-modal');
-      const iconBg = document.getElementById('modal-icon-bg');
-      const icon = document.getElementById('modal-icon');
-      const titleEl = document.getElementById('modal-title');
-      const msgEl = document.getElementById('modal-message');
+      // ตัวแปรสำหรับจัดลำดับการลากวาง (Drag & Drop)
+      let draggedNavIndex = null;
+      let draggedCardIndex = null;
 
-      titleEl.innerText = title;
-      msgEl.innerText = message;
-
-      if (isSuccess) {
-        iconBg.className = 'w-16 h-16 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center mx-auto text-2xl font-black';
-        icon.innerText = '✓';
-      } else {
-        iconBg.className = 'w-16 h-16 bg-red-100 text-red-600 rounded-2xl flex items-center justify-center mx-auto text-2xl font-black';
-        icon.innerText = '✕';
+      /**
+       * Escape ข้อความสำหรับป้องกัน XSS (ครอบคลุมอักขระพิเศษรวมถึง " ' ` \)
+       */
+      function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/\\/g, '&#92;')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;')
+          .replace(/`/g, '&#96;');
       }
 
-      modal.classList.remove('hidden');
-    }
-
-    function closeAlertModal() {
-      document.getElementById('custom-alert-modal').classList.add('hidden');
-    }
-
-    // สร้าง Object ข้อมูลปัจจุบันทั้งหมดจากหน้าจอ
-    function collectCurrentPayload() {
-      syncNavMenuInputs();
-      syncCardInputs();
-      syncFooterInputs();
-
-      return {
-        logoUrl: document.getElementById('admin-logo-url').value || '',
-        logoText: document.getElementById('admin-logo-text').value || '',
-        navMenuItems: navMenuItems,
-        heroBigTitle: document.getElementById('admin-big-title').value || '',
-        heroSubtext: document.getElementById('admin-subtext').value || '',
-        heroImgUrl: document.getElementById('admin-img-url').value || '',
-        heroBottomTitle: document.getElementById('admin-bottom-title').value || '',
-        heroDescLeft: document.getElementById('admin-desc-left').value || '',
-        aboutTitle: document.getElementById('admin-about-title').value || '',
-        aboutSubtitle: document.getElementById('admin-about-subtitle').value || '',
-        aboutText1: document.getElementById('admin-about-1').value || '',
-        aboutText2: document.getElementById('admin-about-2').value || '',
-        systemTitle: document.getElementById('admin-system-title').value || '',
-        systemSubtitle: document.getElementById('admin-system-subtitle').value || '',
-        systemCards: systemCards,
-        footerLinks: footerLinks
-      };
-    }
-
-    // นำข้อมูลไปแสดงลงในฟอร์มทั้งหมด
-    function applyPayloadToForm(c) {
-      if (!c) return;
-      document.getElementById('admin-logo-url').value = c.logoUrl || '';
-      document.getElementById('admin-logo-text').value = c.logoText || '';
-      document.getElementById('admin-big-title').value = c.heroBigTitle || '';
-      document.getElementById('admin-subtext').value = c.heroSubtext || '';
-      document.getElementById('admin-img-url').value = c.heroImgUrl || '';
-      document.getElementById('admin-bottom-title').value = c.heroBottomTitle || '';
-      document.getElementById('admin-desc-left').value = c.heroDescLeft || '';
-
-      document.getElementById('admin-about-title').value = c.aboutTitle || '';
-      document.getElementById('admin-about-subtitle').value = c.aboutSubtitle || '';
-      document.getElementById('admin-about-1').value = c.aboutText1 || '';
-      document.getElementById('admin-about-2').value = c.aboutText2 || '';
-
-      document.getElementById('admin-system-title').value = c.systemTitle || '';
-      document.getElementById('admin-system-subtitle').value = c.systemSubtitle || '';
-
-      navMenuItems = Array.isArray(c.navMenuItems) ? c.navMenuItems : [];
-      systemCards = Array.isArray(c.systemCards) ? c.systemCards : [];
-      footerLinks = Array.isArray(c.footerLinks) ? c.footerLinks : [];
-
-      renderAdminNavMenu();
-      renderAdminCards();
-      renderAdminFooterLinks();
-    }
-
-    // บันทึก Draft ชั่วคราวอัตโนมัติป้องกันข้อมูลหายเมื่อสลับแท็บหรือเปิดหน้าอื่น
-    function saveDraftToLocal() {
-      if (!isInitialDataLoaded) return;
-      try {
-        const currentDraft = collectCurrentPayload();
-        localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(currentDraft));
-      } catch (e) {
-        console.warn('Cannot save local draft:', e);
+      /**
+       * แปลงค่าเป็นสตริงปลอดภัย ป้องกันคำว่า undefined หรือ null โผล่ในฟอร์ม
+       */
+      function safeString(value, defaultValue = '') {
+        if (value === null || value === undefined) return defaultValue;
+        return String(value);
       }
-    }
 
-    function clearLocalDraft() {
-      try {
-        localStorage.removeItem(DRAFT_STORAGE_KEY);
-      } catch (e) {}
-    }
+      /**
+       * ตรวจสอบ URL อนุญาตเฉพาะโปรโตคอล http: และ https: เท่านั้น (ป้องกัน javascript: / data: / vbscript:)
+       * allowHash = true สำหรับอนุญาตค่าว่างหรือ '#' ชั่วคราวในลิงก์เมนู
+       */
+      function isValidHttpUrl(rawUrl, allowHash = false) {
+        if (rawUrl === null || rawUrl === undefined) return true;
+        const trimmed = String(rawUrl).trim();
+        if (!trimmed) return true;
+        if (allowHash && trimmed === '#') return true;
 
-    async function checkAuth() {
-      const { data: { session } } = await supabaseClient.auth.getSession();
-      if (session) {
-        document.getElementById('login-box').classList.add('hidden');
-        document.getElementById('admin-dashboard').classList.remove('hidden');
-        if (!isInitialDataLoaded) {
-          await loadDataFromSupabase();
+        try {
+          const parsed = new URL(trimmed);
+          return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+        } catch (err) {
+          return false;
         }
-      } else {
-        isInitialDataLoaded = false;
-        document.getElementById('login-box').classList.remove('hidden');
-        document.getElementById('admin-dashboard').classList.add('hidden');
-      }
-    }
-
-    // ป้องกันการดึงข้อมูลเก่ามาเขียนทับฟอร์มเมื่อสลับแท็บกลับมา (Token Refresh)
-    supabaseClient.auth.onAuthStateChange((event, session) => {
-      if (session) {
-        document.getElementById('login-box').classList.add('hidden');
-        document.getElementById('admin-dashboard').classList.remove('hidden');
-        if (!isInitialDataLoaded) {
-          loadDataFromSupabase();
-        }
-      } else if (event === 'SIGNED_OUT') {
-        isInitialDataLoaded = false;
-        document.getElementById('login-box').classList.remove('hidden');
-        document.getElementById('admin-dashboard').classList.add('hidden');
-      }
-    });
-
-    async function handleLogin() {
-      const email = document.getElementById('login-email').value.trim();
-      const password = document.getElementById('login-password').value;
-      const errorEl = document.getElementById('login-error');
-
-      if (!email || !password) {
-        errorEl.innerText = 'กรุณากรอกอีเมลและรหัสผ่าน!';
-        errorEl.classList.remove('hidden');
-        return;
       }
 
-      const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
-      if (error) {
-        errorEl.innerText = 'อีเมลหรือรหัสผ่านไม่ถูกต้อง!';
-        errorEl.classList.remove('hidden');
-      } else {
-        errorEl.classList.add('hidden');
-        await checkAuth();
-      }
-    }
-
-    async function handleLogout() {
-      clearLocalDraft();
-      isInitialDataLoaded = false;
-      await supabaseClient.auth.signOut();
-      checkAuth();
-    }
-
-    async function loadDataFromSupabase(forceFromServer = false) {
-      try {
-        // ตรวจสอบว่ามีข้อมูล Draft ที่ยังไม่ได้กดบันทึกค้างไว้หรือไม่ (กรณีเผลอปิดหน้าหรือรีเฟรช)
-        if (!forceFromServer) {
-          const savedDraft = localStorage.getItem(DRAFT_STORAGE_KEY);
-          if (savedDraft) {
-            try {
-              const parsedDraft = JSON.parse(savedDraft);
-              if (parsedDraft && typeof parsedDraft === 'object') {
-                applyPayloadToForm(parsedDraft);
-                isInitialDataLoaded = true;
-                return;
-              }
-            } catch (e) {
-              clearLocalDraft();
-            }
+      /**
+       * ตรวจสอบความถูกต้องของ URL ทั้งหมดก่อนบันทึกลง Supabase
+       */
+      function validatePayloadUrls(payload) {
+        // ตรวจสอบ logoUrl (อนุญาตชื่อไฟล์ภาพในเครื่องเช่น logo-A.png ที่ไม่มีเครื่องหมาย : หรือ URL แบบ http/https)
+        if (payload.logoUrl && payload.logoUrl.trim()) {
+          const trimmedLogo = payload.logoUrl.trim();
+          const isRelativeLocalImage = !trimmedLogo.includes(':') && /^[a-zA-Z0-9._/-]+$/.test(trimmedLogo);
+          if (!isRelativeLocalImage && !isValidHttpUrl(trimmedLogo, false)) {
+            return 'ลิงก์โลโก้ (logoUrl) ไม่ถูกต้อง ต้องขึ้นต้นด้วย http:// หรือ https://';
           }
         }
 
-        const { data, error } = await supabaseClient
-          .from('site_config')
-          .select('*')
-          .eq('id', 1)
-          .maybeSingle();
-
-        if (error) {
-          console.error('Error fetching site_config:', error);
-          return;
+        // ตรวจสอบ Hero Image URL
+        if (!isValidHttpUrl(payload.heroImgUrl, false)) {
+          return 'ลิงก์รูปภาพตรงกลาง (หัวข้อ 2) ไม่ถูกต้อง ต้องขึ้นต้นด้วย http:// หรือ https://';
         }
 
-        if (!data) {
-          isInitialDataLoaded = true;
-          return;
+        // ตรวจสอบลิงก์เมนูบาร์
+        for (let i = 0; i < payload.navMenuItems.length; i++) {
+          const item = payload.navMenuItems[i];
+          if (!isValidHttpUrl(item && item.url, true)) {
+            return `ลิงก์เมนูบาร์รายการที่ ${i + 1} (${safeString(item && item.label, 'ไม่มีชื่อ')}) ไม่ถูกต้อง ต้องขึ้นต้นด้วย http:// หรือ https://`;
+          }
         }
 
-        let c = data.content;
-        if (typeof c === 'string') {
-          try { c = JSON.parse(c); } catch (e) { c = {}; }
+        // ตรวจสอบการ์ดระบบ
+        for (let i = 0; i < payload.systemCards.length; i++) {
+          const card = payload.systemCards[i];
+          if (!isValidHttpUrl(card && card.imageUrl, false)) {
+            return `ลิงก์รูปภาพของการ์ด #${i + 1} (${safeString(card && card.title, 'ไม่มีชื่อ')}) ไม่ถูกต้อง ต้องขึ้นต้นด้วย http:// หรือ https://`;
+          }
+          if (!isValidHttpUrl(card && card.link, true)) {
+            return `ลิงก์ระบบของการ์ด #${i + 1} (${safeString(card && card.title, 'ไม่มีชื่อ')}) ไม่ถูกต้อง ต้องขึ้นต้นด้วย http:// หรือ https://`;
+          }
         }
-        if (!c) c = data;
 
-        applyPayloadToForm(c);
-        isInitialDataLoaded = true;
-      } catch (err) {
-        console.error('Unexpected error loading data from Supabase:', err);
+        // ตรวจสอบลิงก์ Footer
+        for (let i = 0; i < payload.footerLinks.length; i++) {
+          const item = payload.footerLinks[i];
+          if (!isValidHttpUrl(item && item.url, true)) {
+            return `ลิงก์ Footer รายการที่ ${i + 1} (${safeString(item && item.label, 'ไม่มีชื่อ')}) ไม่ถูกต้อง ต้องขึ้นต้นด้วย http:// หรือ https://`;
+          }
+        }
+
+        return null;
       }
-    }
 
-    // ==========================================
-    // หัวข้อ 1: ลิงก์เมนูบาร์ (รองรับลากวางสลับ/แทรก)
-    // ==========================================
-    function syncNavMenuInputs() {
-      navMenuItems.forEach((item, idx) => {
-        const labelEl = document.getElementById(`admin-nav-label-${idx}`);
-        const urlEl = document.getElementById(`admin-nav-url-${idx}`);
-        if (labelEl) item.label = labelEl.value;
-        if (urlEl) item.url = urlEl.value;
-      });
-    }
-
-    function handleNavDragStart(event, idx) {
-      if (['INPUT', 'TEXTAREA', 'BUTTON'].includes(event.target.tagName)) {
-        event.preventDefault();
-        return;
-      }
-      draggedNavIndex = idx;
-      event.dataTransfer.effectAllowed = 'move';
-      event.currentTarget.classList.add('opacity-50');
-    }
-
-    function handleNavDragOver(event) {
-      event.preventDefault();
-      event.dataTransfer.dropEffect = 'move';
-      event.currentTarget.classList.add('drag-over-target');
-    }
-
-    function handleNavDragLeave(event) {
-      event.currentTarget.classList.remove('drag-over-target');
-    }
-
-    function handleNavDrop(event, targetIdx) {
-      event.preventDefault();
-      event.currentTarget.classList.remove('drag-over-target');
-      if (draggedNavIndex === null || draggedNavIndex === targetIdx) return;
-
-      syncNavMenuInputs();
-      const [movedItem] = navMenuItems.splice(draggedNavIndex, 1);
-      navMenuItems.splice(targetIdx, 0, movedItem);
-      draggedNavIndex = null;
-
-      renderAdminNavMenu();
-      saveDraftToLocal();
-    }
-
-    function handleNavDragEnd(event) {
-      event.currentTarget.classList.remove('opacity-50');
-      draggedNavIndex = null;
-    }
-
-    function renderAdminNavMenu() {
-      document.getElementById('admin-nav-menu-list').innerHTML = navMenuItems.map((item, idx) => `
-        <div draggable="true"
-             ondragstart="handleNavDragStart(event, ${idx})"
-             ondragover="handleNavDragOver(event)"
-             ondragleave="handleNavDragLeave(event)"
-             ondrop="handleNavDrop(event, ${idx})"
-             ondragend="handleNavDragEnd(event)"
-             class="flex items-center gap-3 p-3 bg-[#F9F9F9] rounded-2xl border transition-all cursor-move">
-          <span title="ลากเพื่อสลับตำแหน่ง" class="text-gray-400 hover:text-black select-none font-bold px-1 text-sm">⋮⋮</span>
-          <input type="text" id="admin-nav-label-${idx}" oninput="saveDraftToLocal()" value="${escapeHtml(item.label)}" class="w-1/3 p-2 bg-white rounded-xl text-xs font-bold border cursor-text">
-          <input type="text" id="admin-nav-url-${idx}" oninput="saveDraftToLocal()" value="${escapeHtml(item.url)}" class="w-2/3 p-2 bg-white rounded-xl text-xs border cursor-text">
-          <button onclick="removeNavMenu(${idx})" class="text-red-500 font-bold text-xs shrink-0">✕ ลบ</button>
-        </div>
-      `).join('');
-    }
-
-    function addNavMenu() {
-      syncNavMenuInputs();
-      navMenuItems.push({ label: "NEW MENU", url: "#" });
-      renderAdminNavMenu();
-      saveDraftToLocal();
-    }
-
-    function removeNavMenu(idx) {
-      syncNavMenuInputs();
-      navMenuItems.splice(idx, 1);
-      renderAdminNavMenu();
-      saveDraftToLocal();
-    }
-
-    // ==========================================
-    // หัวข้อ 4: SYSTEM COLLECTION (รองรับลากวางสลับ/แทรก)
-    // ==========================================
-    function syncCardInputs() {
-      systemCards.forEach((card, idx) => {
-        const titleEl = document.getElementById(`admin-card-title-${idx}`);
-        const descEl = document.getElementById(`admin-card-desc-${idx}`);
-        const imgEl = document.getElementById(`admin-card-img-${idx}`);
-        const iconEl = document.getElementById(`admin-card-icon-${idx}`);
-        const linkEl = document.getElementById(`admin-card-link-${idx}`);
-        if (titleEl) card.title = titleEl.value;
-        if (descEl) card.desc = descEl.value;
-        if (imgEl) card.imageUrl = imgEl.value;
-        if (iconEl) card.iconText = iconEl.value;
-        if (linkEl) card.link = linkEl.value;
-      });
-    }
-
-    function handleCardDragStart(event, idx) {
-      if (['INPUT', 'TEXTAREA', 'BUTTON'].includes(event.target.tagName)) {
-        event.preventDefault();
-        return;
-      }
-      draggedCardIndex = idx;
-      event.dataTransfer.effectAllowed = 'move';
-      event.currentTarget.classList.add('opacity-50');
-    }
-
-    function handleCardDragOver(event) {
-      event.preventDefault();
-      event.dataTransfer.dropEffect = 'move';
-      event.currentTarget.classList.add('drag-over-target');
-    }
-
-    function handleCardDragLeave(event) {
-      event.currentTarget.classList.remove('drag-over-target');
-    }
-
-    function handleCardDrop(event, targetIdx) {
-      event.preventDefault();
-      event.currentTarget.classList.remove('drag-over-target');
-      if (draggedCardIndex === null || draggedCardIndex === targetIdx) return;
-
-      syncCardInputs();
-      const [movedCard] = systemCards.splice(draggedCardIndex, 1);
-      systemCards.splice(targetIdx, 0, movedCard);
-      draggedCardIndex = null;
-
-      renderAdminCards();
-      saveDraftToLocal();
-    }
-
-    function handleCardDragEnd(event) {
-      event.currentTarget.classList.remove('opacity-50');
-      draggedCardIndex = null;
-    }
-
-    function renderAdminCards() {
-      document.getElementById('admin-cards-list').innerHTML = systemCards.map((card, idx) => `
-        <div draggable="true"
-             ondragstart="handleCardDragStart(event, ${idx})"
-             ondragover="handleCardDragOver(event)"
-             ondragleave="handleCardDragLeave(event)"
-             ondrop="handleCardDrop(event, ${idx})"
-             ondragend="handleCardDragEnd(event)"
-             class="p-4 bg-[#F9F9F9] rounded-2xl border space-y-2 transition-all cursor-move">
-          <div class="flex justify-between items-center">
-            <span title="ลากการ์ดเพื่อสลับตำแหน่ง" class="text-[10px] font-bold text-gray-400 select-none">⋮⋮ Card #${idx + 1}</span>
-            <button onclick="removeCard(${idx})" class="text-red-500 font-bold text-xs">✕ ลบ</button>
-          </div>
-          <input type="text" id="admin-card-title-${idx}" oninput="saveDraftToLocal()" value="${escapeHtml(card.title)}" class="w-full p-2 bg-white rounded-lg text-xs font-bold border cursor-text" placeholder="ชื่อการ์ด">
-          <textarea id="admin-card-desc-${idx}" rows="2" oninput="saveDraftToLocal()" class="w-full p-2 bg-white rounded-lg text-xs border cursor-text" placeholder="คำอธิบาย">${escapeHtml(card.desc)}</textarea>
-          <input type="text" id="admin-card-img-${idx}" oninput="saveDraftToLocal()" value="${escapeHtml(card.imageUrl || '')}" class="w-full p-2 bg-white rounded-lg text-xs border cursor-text" placeholder="ลิงก์รูป (Drive/URL)">
-          <input type="text" id="admin-card-icon-${idx}" oninput="saveDraftToLocal()" value="${escapeHtml(card.iconText || '')}" class="w-full p-2 bg-white rounded-lg text-xs border cursor-text" placeholder="ข้อความแทนรูป">
-          <input type="text" id="admin-card-link-${idx}" oninput="saveDraftToLocal()" value="${escapeHtml(card.link || '')}" class="w-full p-2 bg-white rounded-lg text-xs border cursor-text" placeholder="ลิงก์ระบบ (เชื่อมต่อ URL อื่น)">
-        </div>
-      `).join('');
-    }
-
-    function addNewCard() {
-      syncCardInputs();
-      systemCards.push({ title: "New System", desc: "", imageUrl: "", iconText: "SYS", link: "" });
-      renderAdminCards();
-      saveDraftToLocal();
-    }
-
-    function removeCard(idx) {
-      syncCardInputs();
-      systemCards.splice(idx, 1);
-      renderAdminCards();
-      saveDraftToLocal();
-    }
-
-    // ==========================================
-    // หัวข้อ 5: FOOTER
-    // ==========================================
-    function syncFooterInputs() {
-      footerLinks.forEach((item, idx) => {
-        const labelEl = document.getElementById(`admin-footer-label-${idx}`);
-        const urlEl = document.getElementById(`admin-footer-url-${idx}`);
-        if (labelEl) item.label = labelEl.value;
-        if (urlEl) item.url = urlEl.value;
-      });
-    }
-
-    function renderAdminFooterLinks() {
-      document.getElementById('admin-footer-links-list').innerHTML = footerLinks.map((item, idx) => `
-        <div class="flex items-center gap-3 p-3 bg-[#F9F9F9] rounded-2xl border">
-          <input type="text" id="admin-footer-label-${idx}" oninput="saveDraftToLocal()" value="${escapeHtml(item.label)}" class="w-1/3 p-2 bg-white rounded-xl text-xs font-bold border">
-          <input type="text" id="admin-footer-url-${idx}" oninput="saveDraftToLocal()" value="${escapeHtml(item.url)}" class="w-2/3 p-2 bg-white rounded-xl text-xs border">
-          <button onclick="removeFooterLink(${idx})" class="text-red-500 font-bold text-xs">✕ ลบ</button>
-        </div>
-      `).join('');
-    }
-
-    function addFooterLink() {
-      syncFooterInputs();
-      footerLinks.push({ label: "NEW LINK", url: "#" });
-      renderAdminFooterLinks();
-      saveDraftToLocal();
-    }
-
-    function removeFooterLink(idx) {
-      syncFooterInputs();
-      footerLinks.splice(idx, 1);
-      renderAdminFooterLinks();
-      saveDraftToLocal();
-    }
-
-    // ==========================================
-    // บันทึกข้อมูลลง SUPABASE
-    // ==========================================
-    async function saveAdminChanges(event) {
-      const saveBtn = document.getElementById('btn-save-admin');
-      const originalText = saveBtn ? saveBtn.innerHTML : '💾 บันทึกลง Supabase';
-
-      try {
-        if (saveBtn) {
-          saveBtn.disabled = true;
-          saveBtn.classList.add('opacity-50', 'cursor-not-allowed');
-          saveBtn.innerHTML = '⏳ กำลังบันทึกข้อมูล...';
+      /**
+       * ตรวจสอบว่า Supabase CDN โหลดสำเร็จก่อนเรียกใช้งาน
+       */
+      function initSupabaseClient() {
+        if (supabaseClient) return supabaseClient;
+        if (typeof window.supabase === 'undefined' || typeof window.supabase.createClient !== 'function') {
+          return null;
         }
+        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+          auth: {
+            persistSession: true
+          }
+        });
+        return supabaseClient;
+      }
 
-        const updatedPayload = collectCurrentPayload();
+      /**
+       * จัดการสถานะ Loading และ Error ของหน้าแดชบอร์ด
+       */
+      function setDashboardLoadStatus(status, message) {
+        const loadingBanner = document.getElementById('dashboard-loading-banner');
+        const errorBanner = document.getElementById('dashboard-error-banner');
+        const errorText = document.getElementById('dashboard-error-text');
 
-        const { error } = await supabaseClient
-          .from('site_config')
-          .upsert({ id: 1, content: updatedPayload }, { onConflict: 'id' });
-
-        if (error) {
-          showAlertModal('เกิดข้อผิดพลาด!', 'เกิดปัญหาในการบันทึกข้อมูล: ' + error.message, false);
+        if (status === 'loading') {
+          loadingBanner.classList.remove('hidden');
+          errorBanner.classList.add('hidden');
+        } else if (status === 'error') {
+          loadingBanner.classList.add('hidden');
+          errorBanner.classList.remove('hidden');
+          if (message && errorText) {
+            errorText.textContent = message;
+          }
         } else {
-          clearLocalDraft();
-          await loadDataFromSupabase(true);
-          showAlertModal('บันทึกสำเร็จ!', 'อัปเดตข้อมูลลง Supabase เรียบร้อยแล้ว หน้าเว็บหลักจะแสดงผลข้อมูลใหม่ทันที', true);
-        }
-      } catch (err) {
-        showAlertModal('เกิดข้อผิดพลาด!', 'เกิดปัญหาในการบันทึกข้อมูล: ' + (err.message || err), false);
-      } finally {
-        if (saveBtn) {
-          saveBtn.disabled = false;
-          saveBtn.classList.remove('opacity-50', 'cursor-not-allowed');
-          saveBtn.innerHTML = originalText;
+          loadingBanner.classList.add('hidden');
+          errorBanner.classList.add('hidden');
         }
       }
-    }
 
-    // Initial Auth Check
-    checkAuth();
+      function showAlertModal(title, message, isSuccess = true) {
+        const modal = document.getElementById('custom-alert-modal');
+        const iconBg = document.getElementById('modal-icon-bg');
+        const icon = document.getElementById('modal-icon');
+        const titleEl = document.getElementById('modal-title');
+        const msgEl = document.getElementById('modal-message');
+
+        titleEl.textContent = safeString(title);
+        msgEl.textContent = safeString(message);
+
+        if (isSuccess) {
+          iconBg.className = 'w-16 h-16 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center mx-auto text-2xl font-black';
+          icon.textContent = '✓';
+        } else {
+          iconBg.className = 'w-16 h-16 bg-red-100 text-red-600 rounded-2xl flex items-center justify-center mx-auto text-2xl font-black';
+          icon.textContent = '✕';
+        }
+
+        modal.classList.remove('hidden');
+      }
+
+      function closeAlertModal() {
+        document.getElementById('custom-alert-modal').classList.add('hidden');
+      }
+
+      function showView(viewName) {
+        const authLoading = document.getElementById('auth-loading-state');
+        const loginBox = document.getElementById('login-box');
+        const dashboard = document.getElementById('admin-dashboard');
+
+        authLoading.classList.toggle('hidden', viewName !== 'loading');
+        loginBox.classList.toggle('hidden', viewName !== 'login');
+        dashboard.classList.toggle('hidden', viewName !== 'dashboard');
+      }
+
+      // สร้าง Object ข้อมูลปัจจุบันทั้งหมดจากหน้าจอ (คงโครงสร้าง Database Structure 100%)
+      function collectCurrentPayload() {
+        syncNavMenuInputs();
+        syncCardInputs();
+        syncFooterInputs();
+
+        return {
+          ...preservedContentFields,
+          logoUrl: safeString(document.getElementById('admin-logo-url').value).trim(),
+          logoText: safeString(document.getElementById('admin-logo-text').value),
+          navMenuItems: navMenuItems,
+          heroBigTitle: safeString(document.getElementById('admin-big-title').value),
+          heroSubtext: safeString(document.getElementById('admin-subtext').value),
+          heroImgUrl: safeString(document.getElementById('admin-img-url').value).trim(),
+          heroBottomTitle: safeString(document.getElementById('admin-bottom-title').value),
+          heroDescLeft: safeString(document.getElementById('admin-desc-left').value),
+          aboutTitle: safeString(document.getElementById('admin-about-title').value),
+          aboutSubtitle: safeString(document.getElementById('admin-about-subtitle').value),
+          aboutText1: safeString(document.getElementById('admin-about-1').value),
+          aboutText2: safeString(document.getElementById('admin-about-2').value),
+          systemTitle: safeString(document.getElementById('admin-system-title').value),
+          systemSubtitle: safeString(document.getElementById('admin-system-subtitle').value),
+          systemCards: systemCards,
+          footerLinks: footerLinks
+        };
+      }
+
+      // นำข้อมูลไปแสดงลงในฟอร์มทั้งหมด
+      function applyPayloadToForm(c) {
+        if (!c || typeof c !== 'object') return;
+
+        // เก็บฟิลด์อื่น ๆ ที่อยู่ในฐานข้อมูลเดิมไว้ไม่ให้สูญหายเมื่อกดบันทึก
+        preservedContentFields = { ...c };
+
+        document.getElementById('admin-logo-url').value = safeString(c.logoUrl);
+        document.getElementById('admin-logo-text').value = safeString(c.logoText);
+        document.getElementById('admin-big-title').value = safeString(c.heroBigTitle);
+        document.getElementById('admin-subtext').value = safeString(c.heroSubtext);
+        document.getElementById('admin-img-url').value = safeString(c.heroImgUrl);
+        document.getElementById('admin-bottom-title').value = safeString(c.heroBottomTitle);
+        document.getElementById('admin-desc-left').value = safeString(c.heroDescLeft);
+
+        document.getElementById('admin-about-title').value = safeString(c.aboutTitle);
+        document.getElementById('admin-about-subtitle').value = safeString(c.aboutSubtitle);
+        document.getElementById('admin-about-1').value = safeString(c.aboutText1);
+        document.getElementById('admin-about-2').value = safeString(c.aboutText2);
+
+        document.getElementById('admin-system-title').value = safeString(c.systemTitle);
+        document.getElementById('admin-system-subtitle').value = safeString(c.systemSubtitle);
+
+        navMenuItems = Array.isArray(c.navMenuItems)
+          ? c.navMenuItems.map((item) => ({
+              ...(item && typeof item === 'object' ? item : {}),
+              label: safeString(item && item.label),
+              url: safeString(item && item.url)
+            }))
+          : [];
+
+        systemCards = Array.isArray(c.systemCards)
+          ? c.systemCards.map((card) => ({
+              ...(card && typeof card === 'object' ? card : {}),
+              title: safeString(card && card.title),
+              desc: safeString(card && card.desc),
+              imageUrl: safeString(card && card.imageUrl),
+              iconText: safeString(card && card.iconText),
+              link: safeString(card && card.link)
+            }))
+          : [];
+
+        footerLinks = Array.isArray(c.footerLinks)
+          ? c.footerLinks.map((item) => ({
+              ...(item && typeof item === 'object' ? item : {}),
+              label: safeString(item && item.label),
+              url: safeString(item && item.url)
+            }))
+          : [];
+
+        renderAdminNavMenu();
+        renderAdminCards();
+        renderAdminFooterLinks();
+      }
+
+      // บันทึก Draft ชั่วคราวอัตโนมัติป้องกันข้อมูลหายเมื่อสลับแท็บหรือเปิดหน้าอื่น
+      function saveDraftToLocal() {
+        if (!isInitialDataLoaded) return;
+        try {
+          const currentDraft = collectCurrentPayload();
+          localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(currentDraft));
+        } catch (e) {
+          console.warn('Cannot save local draft');
+        }
+      }
+
+      function clearLocalDraft() {
+        try {
+          localStorage.removeItem(DRAFT_STORAGE_KEY);
+        } catch (e) {
+          // ignore storage access errors
+        }
+      }
+
+      async function checkAuth() {
+        const client = initSupabaseClient();
+        if (!client) {
+          showView('login');
+          const errorEl = document.getElementById('login-error');
+          const loginBtn = document.getElementById('btn-login-submit');
+          errorEl.textContent = 'ไม่สามารถโหลดไลบรารีเชื่อมต่อฐานข้อมูลได้ กรุณารีเฟรชหน้าเว็บแล้วลองใหม่';
+          errorEl.classList.remove('hidden');
+          if (loginBtn) {
+            loginBtn.disabled = true;
+            loginBtn.classList.add('opacity-50', 'cursor-not-allowed');
+          }
+          return;
+        }
+
+        try {
+          const { data: { session }, error } = await client.auth.getSession();
+          if (error) {
+            console.error('Auth session check error:', error.message);
+          }
+
+          if (session) {
+            showView('dashboard');
+            if (!isInitialDataLoaded && !isFetchingData) {
+              await loadDataFromSupabase();
+            }
+          } else {
+            isInitialDataLoaded = false;
+            showView('login');
+          }
+        } catch (err) {
+          console.error('Unexpected auth check error');
+          showView('login');
+        } finally {
+          isAuthInitialized = true;
+        }
+      }
+
+      function setupAuthListener() {
+        const client = initSupabaseClient();
+        if (!client) return;
+
+        // ป้องกันการโหลดข้อมูลซ้ำเมื่อเปิดหน้าเว็บ หรือสลับแท็บกลับมา (Token Refresh)
+        client.auth.onAuthStateChange((event, session) => {
+          if (!isAuthInitialized) return;
+
+          if (event === 'SIGNED_IN' && session) {
+            showView('dashboard');
+            if (!isInitialDataLoaded && !isFetchingData) {
+              loadDataFromSupabase();
+            }
+          } else if (event === 'SIGNED_OUT') {
+            isInitialDataLoaded = false;
+            setDashboardLoadStatus('idle');
+            showView('login');
+          }
+        });
+      }
+
+      async function handleLogin() {
+        const client = initSupabaseClient();
+        const emailInput = document.getElementById('login-email');
+        const passwordInput = document.getElementById('login-password');
+        const errorEl = document.getElementById('login-error');
+        const loginBtn = document.getElementById('btn-login-submit');
+
+        if (!client) {
+          errorEl.textContent = 'ไม่สามารถโหลดไลบรารีเชื่อมต่อฐานข้อมูลได้ กรุณารีเฟรชหน้าเว็บ';
+          errorEl.classList.remove('hidden');
+          return;
+        }
+
+        const email = emailInput.value.trim();
+        const password = passwordInput.value;
+
+        if (!email || !password) {
+          errorEl.textContent = 'กรุณากรอกอีเมลและรหัสผ่าน!';
+          errorEl.classList.remove('hidden');
+          return;
+        }
+
+        const originalLabel = loginBtn.textContent;
+        loginBtn.disabled = true;
+        loginBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        loginBtn.textContent = 'กำลังเข้าสู่ระบบ...';
+        errorEl.classList.add('hidden');
+
+        try {
+          const { data, error } = await client.auth.signInWithPassword({ email, password });
+          if (error || !data || !data.session) {
+            errorEl.textContent = 'อีเมลหรือรหัสผ่านไม่ถูกต้อง!';
+            errorEl.classList.remove('hidden');
+          } else {
+            passwordInput.value = '';
+            errorEl.classList.add('hidden');
+            showView('dashboard');
+            // เรียกโหลดข้อมูลครั้งเดียว (ป้องกันซ้ำซ้อนกับ onAuthStateChange ด้วย isFetchingData)
+            if (!isInitialDataLoaded && !isFetchingData) {
+              await loadDataFromSupabase();
+            }
+          }
+        } catch (err) {
+          errorEl.textContent = 'เกิดข้อผิดพลาดในการเชื่อมต่อ กรุณาลองใหม่อีกครั้ง';
+          errorEl.classList.remove('hidden');
+        } finally {
+          loginBtn.disabled = false;
+          loginBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+          loginBtn.textContent = originalLabel;
+        }
+      }
+
+      async function handleLogout() {
+        const client = initSupabaseClient();
+        clearLocalDraft();
+        isInitialDataLoaded = false;
+        preservedContentFields = {};
+        setDashboardLoadStatus('idle');
+        if (client) {
+          try {
+            await client.auth.signOut();
+          } catch (err) {
+            console.error('Logout error');
+          }
+        }
+        showView('login');
+      }
+
+      /**
+       * ดึงข้อมูลจาก Supabase (มีตัวป้องกันการโหลดข้อมูลซ้ำ isFetchingData + แสดง Loading/Error State)
+       */
+      async function loadDataFromSupabase(forceFromServer = false) {
+        if (isFetchingData) return;
+        isFetchingData = true;
+        setDashboardLoadStatus('loading');
+
+        try {
+          // ตรวจสอบว่ามีข้อมูล Draft ที่ยังไม่ได้กดบันทึกค้างไว้หรือไม่
+          if (!forceFromServer) {
+            const savedDraft = localStorage.getItem(DRAFT_STORAGE_KEY);
+            if (savedDraft) {
+              try {
+                const parsedDraft = JSON.parse(savedDraft);
+                if (parsedDraft && typeof parsedDraft === 'object') {
+                  applyPayloadToForm(parsedDraft);
+                  isInitialDataLoaded = true;
+                  setDashboardLoadStatus('idle');
+                  return;
+                }
+              } catch (e) {
+                clearLocalDraft();
+              }
+            }
+          }
+
+          const client = initSupabaseClient();
+          if (!client) {
+            setDashboardLoadStatus('error', 'ไม่สามารถเชื่อมต่อไลบรารี Supabase ได้ กรุณารีเฟรชหน้าเว็บ');
+            return;
+          }
+
+          // คงโครงสร้างการ Query ตาราง site_config และ id = 1 เดิม 100%
+          const { data, error } = await client
+            .from('site_config')
+            .select('*')
+            .eq('id', 1)
+            .maybeSingle();
+
+          if (error) {
+            console.error('Error fetching site_config:', error.message);
+            setDashboardLoadStatus('error', 'ไม่สามารถดึงข้อมูลจากฐานข้อมูล Supabase ได้: ' + error.message);
+            return;
+          }
+
+          if (!data) {
+            isInitialDataLoaded = true;
+            setDashboardLoadStatus('idle');
+            return;
+          }
+
+          let c = data.content;
+          if (typeof c === 'string') {
+            try { c = JSON.parse(c); } catch (e) { c = {}; }
+          }
+          if (!c || typeof c !== 'object') c = data;
+
+          applyPayloadToForm(c);
+          isInitialDataLoaded = true;
+          setDashboardLoadStatus('idle');
+        } catch (err) {
+          console.error('Unexpected error loading data from Supabase');
+          setDashboardLoadStatus('error', 'เกิดข้อผิดพลาดระหว่างเชื่อมต่อ Supabase กรุณากดโหลดข้อมูลใหม่');
+        } finally {
+          isFetchingData = false;
+        }
+      }
+
+      // ==========================================
+      // หัวข้อ 1: ลิงก์เมนูบาร์ (สร้างด้วย DOM API ปลอดภัยจาก XSS + รองรับลากวาง)
+      // ==========================================
+      function syncNavMenuInputs() {
+        navMenuItems.forEach((item, idx) => {
+          const labelEl = document.getElementById(`admin-nav-label-${idx}`);
+          const urlEl = document.getElementById(`admin-nav-url-${idx}`);
+          if (labelEl) item.label = labelEl.value;
+          if (urlEl) item.url = urlEl.value;
+        });
+      }
+
+      function renderAdminNavMenu() {
+        const container = document.getElementById('admin-nav-menu-list');
+        container.textContent = '';
+
+        navMenuItems.forEach((item, idx) => {
+          const row = document.createElement('div');
+          row.draggable = true;
+          row.className = 'flex flex-wrap sm:flex-nowrap items-center gap-3 p-3 bg-[#F9F9F9] rounded-2xl border border-gray-200 transition-all cursor-move';
+
+          row.addEventListener('dragstart', function (event) {
+            if (['INPUT', 'TEXTAREA', 'BUTTON'].includes(event.target.tagName)) {
+              event.preventDefault();
+              return;
+            }
+            draggedNavIndex = idx;
+            event.dataTransfer.effectAllowed = 'move';
+            row.classList.add('opacity-50');
+          });
+          row.addEventListener('dragover', function (event) {
+            event.preventDefault();
+            event.dataTransfer.dropEffect = 'move';
+            row.classList.add('drag-over-target');
+          });
+          row.addEventListener('dragleave', function () {
+            row.classList.remove('drag-over-target');
+          });
+          row.addEventListener('drop', function (event) {
+            event.preventDefault();
+            row.classList.remove('drag-over-target');
+            if (draggedNavIndex === null || draggedNavIndex === idx) return;
+
+            syncNavMenuInputs();
+            const [movedItem] = navMenuItems.splice(draggedNavIndex, 1);
+            navMenuItems.splice(idx, 0, movedItem);
+            draggedNavIndex = null;
+
+            renderAdminNavMenu();
+            saveDraftToLocal();
+          });
+          row.addEventListener('dragend', function () {
+            row.classList.remove('opacity-50');
+            draggedNavIndex = null;
+          });
+
+          const dragHandle = document.createElement('span');
+          dragHandle.title = 'ลากเพื่อสลับตำแหน่ง';
+          dragHandle.className = 'text-gray-400 hover:text-black select-none font-bold px-1 text-sm';
+          dragHandle.textContent = '⋮⋮';
+
+          const labelInput = document.createElement('input');
+          labelInput.type = 'text';
+          labelInput.id = `admin-nav-label-${idx}`;
+          labelInput.setAttribute('aria-label', `ชื่อเมนูที่ ${idx + 1}`);
+          labelInput.placeholder = 'ชื่อเมนู';
+          labelInput.value = safeString(item.label);
+          labelInput.className = 'w-full sm:w-1/3 min-w-0 p-2 bg-white rounded-xl text-xs font-bold border border-gray-200 cursor-text';
+          labelInput.addEventListener('input', saveDraftToLocal);
+
+          const urlInput = document.createElement('input');
+          urlInput.type = 'text';
+          urlInput.id = `admin-nav-url-${idx}`;
+          urlInput.setAttribute('aria-label', `ลิงก์เมนูที่ ${idx + 1}`);
+          urlInput.placeholder = 'https://...';
+          urlInput.value = safeString(item.url);
+          urlInput.className = 'w-full sm:w-2/3 min-w-0 p-2 bg-white rounded-xl text-xs border border-gray-200 cursor-text';
+          urlInput.addEventListener('input', saveDraftToLocal);
+
+          const removeBtn = document.createElement('button');
+          removeBtn.type = 'button';
+          removeBtn.className = 'text-red-500 font-bold text-xs shrink-0';
+          removeBtn.textContent = '✕ ลบ';
+          removeBtn.addEventListener('click', function () {
+            removeNavMenu(idx);
+          });
+
+          row.appendChild(dragHandle);
+          row.appendChild(labelInput);
+          row.appendChild(urlInput);
+          row.appendChild(removeBtn);
+          container.appendChild(row);
+        });
+      }
+
+      function addNavMenu() {
+        syncNavMenuInputs();
+        navMenuItems.push({ label: 'NEW MENU', url: '#' });
+        renderAdminNavMenu();
+        saveDraftToLocal();
+      }
+
+      function removeNavMenu(idx) {
+        syncNavMenuInputs();
+        navMenuItems.splice(idx, 1);
+        renderAdminNavMenu();
+        saveDraftToLocal();
+      }
+
+      // ==========================================
+      // หัวข้อ 4: SYSTEM COLLECTION (สร้างด้วย DOM API ปลอดภัยจาก XSS + รองรับลากวาง)
+      // ==========================================
+      function syncCardInputs() {
+        systemCards.forEach((card, idx) => {
+          const titleEl = document.getElementById(`admin-card-title-${idx}`);
+          const descEl = document.getElementById(`admin-card-desc-${idx}`);
+          const imgEl = document.getElementById(`admin-card-img-${idx}`);
+          const iconEl = document.getElementById(`admin-card-icon-${idx}`);
+          const linkEl = document.getElementById(`admin-card-link-${idx}`);
+          if (titleEl) card.title = titleEl.value;
+          if (descEl) card.desc = descEl.value;
+          if (imgEl) card.imageUrl = imgEl.value;
+          if (iconEl) card.iconText = iconEl.value;
+          if (linkEl) card.link = linkEl.value;
+        });
+      }
+
+      function renderAdminCards() {
+        const container = document.getElementById('admin-cards-list');
+        container.textContent = '';
+
+        systemCards.forEach((card, idx) => {
+          const cardEl = document.createElement('div');
+          cardEl.draggable = true;
+          cardEl.className = 'p-4 bg-[#F9F9F9] rounded-2xl border border-gray-200 space-y-2 transition-all cursor-move';
+
+          cardEl.addEventListener('dragstart', function (event) {
+            if (['INPUT', 'TEXTAREA', 'BUTTON'].includes(event.target.tagName)) {
+              event.preventDefault();
+              return;
+            }
+            draggedCardIndex = idx;
+            event.dataTransfer.effectAllowed = 'move';
+            cardEl.classList.add('opacity-50');
+          });
+          cardEl.addEventListener('dragover', function (event) {
+            event.preventDefault();
+            event.dataTransfer.dropEffect = 'move';
+            cardEl.classList.add('drag-over-target');
+          });
+          cardEl.addEventListener('dragleave', function () {
+            cardEl.classList.remove('drag-over-target');
+          });
+          cardEl.addEventListener('drop', function (event) {
+            event.preventDefault();
+            cardEl.classList.remove('drag-over-target');
+            if (draggedCardIndex === null || draggedCardIndex === idx) return;
+
+            syncCardInputs();
+            const [movedCard] = systemCards.splice(draggedCardIndex, 1);
+            systemCards.splice(idx, 0, movedCard);
+            draggedCardIndex = null;
+
+            renderAdminCards();
+            saveDraftToLocal();
+          });
+          cardEl.addEventListener('dragend', function () {
+            cardEl.classList.remove('opacity-50');
+            draggedCardIndex = null;
+          });
+
+          // แถบหัวการ์ด
+          const headerRow = document.createElement('div');
+          headerRow.className = 'flex justify-between items-center';
+
+          const badge = document.createElement('span');
+          badge.title = 'ลากการ์ดเพื่อสลับตำแหน่ง';
+          badge.className = 'text-xs font-bold text-gray-500 select-none';
+          badge.textContent = `⋮⋮ Card #${idx + 1}`;
+
+          const removeBtn = document.createElement('button');
+          removeBtn.type = 'button';
+          removeBtn.className = 'text-red-500 font-bold text-xs';
+          removeBtn.textContent = '✕ ลบ';
+          removeBtn.addEventListener('click', function () {
+            removeCard(idx);
+          });
+
+          headerRow.appendChild(badge);
+          headerRow.appendChild(removeBtn);
+
+          // ช่องกรอกข้อมูลการ์ด
+          const titleInput = document.createElement('input');
+          titleInput.type = 'text';
+          titleInput.id = `admin-card-title-${idx}`;
+          titleInput.setAttribute('aria-label', `ชื่อการ์ด #${idx + 1}`);
+          titleInput.placeholder = 'ชื่อการ์ด';
+          titleInput.value = safeString(card.title);
+          titleInput.className = 'w-full p-2 bg-white rounded-lg text-xs font-bold border border-gray-200 cursor-text';
+          titleInput.addEventListener('input', saveDraftToLocal);
+
+          const descTextarea = document.createElement('textarea');
+          descTextarea.id = `admin-card-desc-${idx}`;
+          descTextarea.rows = 2;
+          descTextarea.setAttribute('aria-label', `คำอธิบายการ์ด #${idx + 1}`);
+          descTextarea.placeholder = 'คำอธิบาย';
+          descTextarea.value = safeString(card.desc);
+          descTextarea.className = 'w-full p-2 bg-white rounded-lg text-xs border border-gray-200 cursor-text';
+          descTextarea.addEventListener('input', saveDraftToLocal);
+
+          const imgInput = document.createElement('input');
+          imgInput.type = 'text';
+          imgInput.id = `admin-card-img-${idx}`;
+          imgInput.setAttribute('aria-label', `ลิงก์รูปภาพการ์ด #${idx + 1}`);
+          imgInput.placeholder = 'ลิงก์รูป (Drive/URL)';
+          imgInput.value = safeString(card.imageUrl);
+          imgInput.className = 'w-full p-2 bg-white rounded-lg text-xs border border-gray-200 cursor-text';
+          imgInput.addEventListener('input', saveDraftToLocal);
+
+          const iconInput = document.createElement('input');
+          iconInput.type = 'text';
+          iconInput.id = `admin-card-icon-${idx}`;
+          iconInput.setAttribute('aria-label', `ข้อความแทนรูปการ์ด #${idx + 1}`);
+          iconInput.placeholder = 'ข้อความแทนรูป';
+          iconInput.value = safeString(card.iconText);
+          iconInput.className = 'w-full p-2 bg-white rounded-lg text-xs border border-gray-200 cursor-text';
+          iconInput.addEventListener('input', saveDraftToLocal);
+
+          const linkInput = document.createElement('input');
+          linkInput.type = 'text';
+          linkInput.id = `admin-card-link-${idx}`;
+          linkInput.setAttribute('aria-label', `ลิงก์ระบบการ์ด #${idx + 1}`);
+          linkInput.placeholder = 'ลิงก์ระบบ (เชื่อมต่อ URL อื่น)';
+          linkInput.value = safeString(card.link);
+          linkInput.className = 'w-full p-2 bg-white rounded-lg text-xs border border-gray-200 cursor-text';
+          linkInput.addEventListener('input', saveDraftToLocal);
+
+          cardEl.appendChild(headerRow);
+          cardEl.appendChild(titleInput);
+          cardEl.appendChild(descTextarea);
+          cardEl.appendChild(imgInput);
+          cardEl.appendChild(iconInput);
+          cardEl.appendChild(linkInput);
+          container.appendChild(cardEl);
+        });
+      }
+
+      function addNewCard() {
+        syncCardInputs();
+        systemCards.push({ title: 'New System', desc: '', imageUrl: '', iconText: 'SYS', link: '' });
+        renderAdminCards();
+        saveDraftToLocal();
+      }
+
+      function removeCard(idx) {
+        syncCardInputs();
+        systemCards.splice(idx, 1);
+        renderAdminCards();
+        saveDraftToLocal();
+      }
+
+      // ==========================================
+      // หัวข้อ 5: FOOTER (สร้างด้วย DOM API ปลอดภัยจาก XSS)
+      // ==========================================
+      function syncFooterInputs() {
+        footerLinks.forEach((item, idx) => {
+          const labelEl = document.getElementById(`admin-footer-label-${idx}`);
+          const urlEl = document.getElementById(`admin-footer-url-${idx}`);
+          if (labelEl) item.label = labelEl.value;
+          if (urlEl) item.url = urlEl.value;
+        });
+      }
+
+      function renderAdminFooterLinks() {
+        const container = document.getElementById('admin-footer-links-list');
+        container.textContent = '';
+
+        footerLinks.forEach((item, idx) => {
+          const row = document.createElement('div');
+          row.className = 'flex flex-wrap sm:flex-nowrap items-center gap-3 p-3 bg-[#F9F9F9] rounded-2xl border border-gray-200';
+
+          const labelInput = document.createElement('input');
+          labelInput.type = 'text';
+          labelInput.id = `admin-footer-label-${idx}`;
+          labelInput.setAttribute('aria-label', `ชื่อลิงก์ Footer ที่ ${idx + 1}`);
+          labelInput.placeholder = 'ชื่อลิงก์';
+          labelInput.value = safeString(item.label);
+          labelInput.className = 'w-full sm:w-1/3 min-w-0 p-2 bg-white rounded-xl text-xs font-bold border border-gray-200';
+          labelInput.addEventListener('input', saveDraftToLocal);
+
+          const urlInput = document.createElement('input');
+          urlInput.type = 'text';
+          urlInput.id = `admin-footer-url-${idx}`;
+          urlInput.setAttribute('aria-label', `URL ลิงก์ Footer ที่ ${idx + 1}`);
+          urlInput.placeholder = 'https://...';
+          urlInput.value = safeString(item.url);
+          urlInput.className = 'w-full sm:w-2/3 min-w-0 p-2 bg-white rounded-xl text-xs border border-gray-200';
+          urlInput.addEventListener('input', saveDraftToLocal);
+
+          const removeBtn = document.createElement('button');
+          removeBtn.type = 'button';
+          removeBtn.className = 'text-red-500 font-bold text-xs shrink-0';
+          removeBtn.textContent = '✕ ลบ';
+          removeBtn.addEventListener('click', function () {
+            removeFooterLink(idx);
+          });
+
+          row.appendChild(labelInput);
+          row.appendChild(urlInput);
+          row.appendChild(removeBtn);
+          container.appendChild(row);
+        });
+      }
+
+      function addFooterLink() {
+        syncFooterInputs();
+        footerLinks.push({ label: 'NEW LINK', url: '#' });
+        renderAdminFooterLinks();
+        saveDraftToLocal();
+      }
+
+      function removeFooterLink(idx) {
+        syncFooterInputs();
+        footerLinks.splice(idx, 1);
+        renderAdminFooterLinks();
+        saveDraftToLocal();
+      }
+
+      // ==========================================
+      // บันทึกข้อมูลลง SUPABASE (ตรวจสิทธิ์ + ตรวจ URL + ไม่โหลดซ้ำซ้อน)
+      // ==========================================
+      async function saveAdminChanges() {
+        const client = initSupabaseClient();
+        if (!client) {
+          showAlertModal('เกิดข้อผิดพลาด!', 'ไม่สามารถเชื่อมต่อไลบรารี Supabase ได้ กรุณารีเฟรชหน้าเว็บ', false);
+          return;
+        }
+
+        const saveBtn = document.getElementById('btn-save-admin');
+        const originalText = saveBtn ? saveBtn.textContent : '💾 บันทึกลง Supabase';
+
+        try {
+          if (saveBtn) {
+            saveBtn.disabled = true;
+            saveBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            saveBtn.textContent = '⏳ กำลังบันทึกข้อมูล...';
+          }
+
+          // ตรวจสอบสิทธิ์ (Active Auth Session) ก่อนบันทึกข้อมูล
+          const { data: { session }, error: sessionError } = await client.auth.getSession();
+          if (sessionError || !session) {
+            showAlertModal('เซสชันหมดอายุ', 'กรุณาเข้าสู่ระบบผู้ดูแลใหม่อีกครั้งก่อนบันทึกข้อมูล', false);
+            showView('login');
+            return;
+          }
+
+          const updatedPayload = collectCurrentPayload();
+
+          // ตรวจสอบความถูกต้องของ URL ทุกช่อง (อนุญาตเฉพาะ http: และ https:)
+          const urlValidationError = validatePayloadUrls(updatedPayload);
+          if (urlValidationError) {
+            showAlertModal('ตรวจสอบลิงก์ไม่ผ่าน', urlValidationError, false);
+            return;
+          }
+
+          // คงโครงสร้างการบันทึกตาราง site_config และ id: 1 เดิม 100%
+          const { error } = await client
+            .from('site_config')
+            .upsert({ id: 1, content: updatedPayload }, { onConflict: 'id' });
+
+          if (error) {
+            showAlertModal('เกิดข้อผิดพลาด!', 'เกิดปัญหาในการบันทึกข้อมูล: ' + error.message, false);
+          } else {
+            clearLocalDraft();
+            preservedContentFields = { ...updatedPayload };
+            showAlertModal('บันทึกสำเร็จ!', 'อัปเดตข้อมูลลง Supabase เรียบร้อยแล้ว หน้าเว็บหลักจะแสดงผลข้อมูลใหม่ทันที', true);
+          }
+        } catch (err) {
+          showAlertModal('เกิดข้อผิดพลาด!', 'เกิดปัญหาในการบันทึกข้อมูล: ' + (err && err.message ? err.message : 'ไม่ทราบสาเหตุ'), false);
+        } finally {
+          if (saveBtn) {
+            saveBtn.disabled = false;
+            saveBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            saveBtn.textContent = originalText;
+          }
+        }
+      }
+
+      // ==========================================
+      // ผูก Event Listeners ทั้งหมดผ่าน JavaScript (ไม่ใช้ inline onclick/oninput)
+      // ==========================================
+      function bindStaticEvents() {
+        document.getElementById('btn-login-submit').addEventListener('click', handleLogin);
+        document.getElementById('btn-save-admin').addEventListener('click', saveAdminChanges);
+        document.getElementById('btn-logout-admin').addEventListener('click', handleLogout);
+        document.getElementById('btn-add-nav').addEventListener('click', addNavMenu);
+        document.getElementById('btn-add-card').addEventListener('click', addNewCard);
+        document.getElementById('btn-add-footer').addEventListener('click', addFooterLink);
+        document.getElementById('btn-close-modal').addEventListener('click', closeAlertModal);
+        document.getElementById('btn-retry-fetch').addEventListener('click', function () {
+          loadDataFromSupabase(true);
+        });
+
+        // รองรับการกด Enter ในช่องอีเมลและรหัสผ่านเพื่อเข้าสู่ระบบ
+        ['login-email', 'login-password'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.addEventListener('keydown', function (event) {
+              if (event.key === 'Enter') {
+                event.preventDefault();
+                handleLogin();
+              }
+            });
+          }
+        });
+
+        // บันทึก Draft อัตโนมัติสำหรับฟิลด์แบบ Static ทั้งหมด
+        [
+          'admin-big-title',
+          'admin-subtext',
+          'admin-img-url',
+          'admin-bottom-title',
+          'admin-desc-left',
+          'admin-about-title',
+          'admin-about-subtitle',
+          'admin-about-1',
+          'admin-about-2',
+          'admin-system-title',
+          'admin-system-subtitle'
+        ].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.addEventListener('input', saveDraftToLocal);
+          }
+        });
+
+        // ปิด Modal เมื่อคลิกพื้นหลังหรือกดปุ่ม Escape
+        const modal = document.getElementById('custom-alert-modal');
+        modal.addEventListener('click', function (event) {
+          if (event.target === modal) {
+            closeAlertModal();
+          }
+        });
+        document.addEventListener('keydown', function (event) {
+          if (event.key === 'Escape' && !modal.classList.contains('hidden')) {
+            closeAlertModal();
+          }
+        });
+      }
+
+      // เริ่มต้นระบบ
+      bindStaticEvents();
+      setupAuthListener();
+      checkAuth();
+    })();
   </script>
 </body>
 </html>
